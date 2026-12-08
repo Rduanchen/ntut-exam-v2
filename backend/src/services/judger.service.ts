@@ -366,8 +366,7 @@ export class JudgerService {
           const puzzleSubtaskCount = puzzle.subtasks ? puzzle.subtasks.length : 0;
           subtaskAmount += puzzleSubtaskCount;
 
-          const puzzleIndex = config.sections.flatMap((s: any) => s.puzzles).findIndex((p: any) => p.id === puzzle.id);
-          const pRes = mergedResults[puzzle.id] || (puzzleIndex !== -1 ? mergedResults[`Q${puzzleIndex + 1}`] : undefined);
+          const pRes = mergedResults[puzzle.id];
 
           if (pRes && pRes.subtasks) {
             for (const subtaskRes of pRes.subtasks) {
