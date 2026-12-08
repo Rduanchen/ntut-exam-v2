@@ -1,3 +1,4 @@
+import { scoreSubmissionSchema } from '../../schemas/score-submission.schema';
 import { Request, Response } from 'express';
 import { CodeStorageService } from '../../services/code-storage.service';
 import { ExamConfigParserService } from '../../services/exam-config-parser.service';
@@ -55,6 +56,17 @@ export class UserSubmissionController {
 
       if (score === undefined) {
         res.status(400).json({ error: 'Bad Request: Missing score' });
+        return;
+      }
+
+      const config = await ExamConfigParserService.getConfig();
+      if (!config) {
+        res.status(503).json({ error: 'Exam configuration unavailable' });
+        return;
+      }
+      const validation = scoreSubmissionSchema(config).safeParse(body);
+      if (!validation.success) {
+        res.status(400).json({ error: 'Invalid score submission', details: validation.error.issues });
         return;
       }
 
