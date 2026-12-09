@@ -189,6 +189,26 @@ describe("DatabaseBackupService", () => {
     await Promise.all(artifacts.map((artifact) => artifact.cleanup()));
   });
 
+  it.each(['SQLITE_BUSY', 'SQLITE_LOCKED'])('retries a transient %s and preserves snapshot contents', async code => {
+    const source = await fixture();
+    await source.insert('retained after retry');
+    const original = sqlite3.Database.prototype.backup;
+    vi.spyOn(sqlite3.Database.prototype, 'backup').mockImplementationOnce(function (this: sqlite3.Database, destination, callback) {
+      const handle = original.call(this, destination, callback);
+      vi.spyOn(handle, 'step').mockImplementationOnce((_pages, done) => {
+        done(Object.assign(new Error('temporarily locked'), { code }), false);
+        return handle;
+      });
+      return handle;
+    });
+    const artifact = await DatabaseBackupService.create(source.storage);
+    try {
+      expect(await readValues(artifact.path)).toEqual(['retained after retry']);
+      await source.insert('source remains writable');
+      expect(await source.values()).toEqual(['retained after retry', 'source remains writable']);
+    } finally { await artifact.cleanup(); }
+  });
+
   it("maps an unexpected native backup failure to a safe error and removes output", async () => {
     const source = await fixture();
     const original = sqlite3.Database.prototype.backup;

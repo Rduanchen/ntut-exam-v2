@@ -35,19 +35,9 @@ const getSpecialRuleColor = (ruleResult: any) => {
   return 'error';
 };
 
-const getPuzzleGlobalIndex = (puzzleId: string) => {
-  if (!props.examConfig?.sections) return -1;
-  return props.examConfig.sections.flatMap((s: any) => s.puzzles || []).findIndex((p: any) => p.id === puzzleId);
-};
-
 const getPuzzleResult = (puzzleId: string) => {
   if (!props.scoreRecord?.puzzleResults) return null;
-  let res = props.scoreRecord.puzzleResults[puzzleId];
-  if (!res) {
-    const idx = getPuzzleGlobalIndex(puzzleId);
-    if (idx !== -1) res = props.scoreRecord.puzzleResults[`Q${idx + 1}`];
-  }
-  return res;
+  return props.scoreRecord.puzzleResults[puzzleId];
 };
 
 const checkSubtaskPassed = (stRes: any, subtask: any) => {

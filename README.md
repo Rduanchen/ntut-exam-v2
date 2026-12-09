@@ -101,3 +101,8 @@ GET /admin/judger/settings
 profile 的伺服器端安全範圍為：併發 1–64、最多 8 個遞增且不重複的層級、工作數 1–500、deadline 60–1,800 秒。deadline 到達後報告立即凍結，尚未完成的工作列入 `interrupted`，但目前 Piston client 沒有 transport abort；已送出的 HTTP 工作仍會 draining 到真正結束，這段期間不會虛假釋放 limiter，也不能開始下一次部署測試。最新報告由後端保存，重新整理 `/judge` 後會恢復，瀏覽器 localStorage 不作為結果真相。
 
 Deploy Test 的 profile 表單在欄位失焦時，會把 phases、concurrency levels、job count 與 deadline 草稿保存在目前瀏覽器；重新整理後會先取得伺服器最新 bounds，再恢復仍然合法的草稿。這份瀏覽器草稿只提供操作便利，執行狀態與報告仍完全以後端資料為準。
+
+
+## 題目識別碼與配對部署
+
+學生分數、程式碼提交、助教重新評測與成績畫面統一使用考試設定檔的 `puzzles.id`。部署時同步更新學生端與 Google 試算表同步程式。接收驗證、配對版本及測試方式見[題目識別碼說明](docs/actual-question-ids.md)。

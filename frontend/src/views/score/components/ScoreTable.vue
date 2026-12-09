@@ -35,21 +35,9 @@ const getSectionSubtaskCount = (section: any) => {
 };
 
 // Helper: Get global puzzle index
-const getPuzzleGlobalIndex = (puzzleId: string) => {
-  if (!props.config?.sections) return -1;
-  return props.config.sections
-    .flatMap((s: any) => s.puzzles || [])
-    .findIndex((p: any) => p.id === puzzleId);
-};
-
 const getPuzzleResult = (item: any, puzzleId: string) => {
   if (!item.puzzleResults) return undefined;
-  let res = item.puzzleResults[puzzleId];
-  if (!res) {
-    const idx = getPuzzleGlobalIndex(puzzleId);
-    if (idx !== -1) res = item.puzzleResults[`Q${idx + 1}`];
-  }
-  return res;
+  return item.puzzleResults[puzzleId];
 };
 
 // Helper: Get status of a subtask ('T' or 'F')

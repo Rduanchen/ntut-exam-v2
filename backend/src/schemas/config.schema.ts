@@ -1,3 +1,4 @@
+import { isValidPuzzleId } from "../utils/puzzle-id.util";
 import { z, ZodError } from "zod";
 import CONFIG, { LanguageKey } from "../constants/piston.config"
 import { JUDGE_DEFAULTS } from "../config/judge.config"
@@ -58,7 +59,7 @@ const subtaskSchema = z.object({
 });
 
 const puzzleSchema = z.object({
-    id: z.string(),
+    id: z.string().refine(isValidPuzzleId, "Invalid puzzle ID"),
     title: z.string(),
     score: z.number().min(0),
     multiplier: z.number().min(0).max(1).optional().default(0.5),
@@ -116,7 +117,13 @@ export const examConfigSchema = z.object({
 
     accessibleUsers: z.array(accessUserSchema),
     globalSpecialRules: z.array(specialRuleSchema).optional(),
-    sections: z.array(sectionSchema),
+    sections: z.array(sectionSchema).superRefine((sections, context) => {
+        const ids = new Set<string>();
+        sections.forEach((section, si) => section.puzzles.forEach((puzzle, pi) => {
+            if (ids.has(puzzle.id)) context.addIssue({ code: 'custom', path: [si, 'puzzles', pi, 'id'], message: `Duplicate puzzle ID: ${puzzle.id}` });
+            ids.add(puzzle.id);
+        }));
+    }),
 
     /* How long submissions stay accepted after the exam is declared over.
      * Optional with a default so existing papers keep working; the value lives

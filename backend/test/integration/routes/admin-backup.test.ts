@@ -74,7 +74,7 @@ describe("GET /admin/backup", () => {
     } catch {
       // The server must abort a response whose stream fails after headers.
     }
-    expect(cleaned).toBe(true);
+    await vi.waitFor(() => expect(cleaned).toBe(true));
   });
 
   it("rejects missing and invalid administrator credentials without backup bytes", async () => {
