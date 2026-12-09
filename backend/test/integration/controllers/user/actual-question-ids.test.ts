@@ -1,3 +1,10 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { examConfigSchema } from '../../../../src/schemas/config.schema';
+import { scoreSubmissionSchema } from '../../../../src/schemas/score-submission.schema';
+const rawContract = JSON.parse(readFileSync(resolve(__dirname, '../../../fixtures/actual-question-ids.fixture.json'), 'utf8'));
+const contractConfig = examConfigSchema.parse(rawContract.config);
+const contract = { config: contractConfig, submission: scoreSubmissionSchema(contractConfig).parse(rawContract.submission) };
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { createApp } from '../../../../src/app';
 import { User } from '../../../../src/models/user.model';
@@ -73,6 +80,15 @@ describe('Student submissions preserve actual configured question IDs', () => {
     });
     expect(response.status).toBe(400);
     expect((await Submission.findAll()).map(row => row.get({ plain: true }))).toEqual(before);
+  });
+
+  it('stores the exact shared student submission used by spreadsheet synchronization', async () => {
+    await SystemSettings.upsert({ name: 'exam_config', value: JSON.stringify(contract.config) });
+    const response = await client.post('/user/submissions/score', contract.submission);
+    expect(response.status).toBe(200);
+    const stored = (await ScoreBoard.findOne({ where: { testId: studentId } }))!;
+    expect(stored.get({ plain: true })).toMatchObject(contract.submission);
+    expect(stored.puzzleResults).toEqual(contract.submission.puzzleResults);
   });
 
   const invalidResults: Array<[string, unknown]> = [

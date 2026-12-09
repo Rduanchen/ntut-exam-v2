@@ -1,0 +1,151 @@
+{
+  "config": {
+    "testTitle": "Actual ID contract",
+    "description": "Synthetic contract data",
+    "environmentVariables": {
+      "startPassword": "synthetic-only"
+    },
+    "judgerSettings": {
+      "timeLimit": 1000,
+      "memoryLimit": 65536
+    },
+    "accessibleUsers": [
+      {
+        "id": "synthetic-001",
+        "name": "Example"
+      }
+    ],
+    "sections": [
+      {
+        "id": "s1",
+        "title": "First section",
+        "maxScore": 60,
+        "puzzles": [
+          {
+            "id": "Q2",
+            "title": "Example question",
+            "score": 80,
+            "multiplier": 0.5,
+            "language": "Python",
+            "subtasks": [
+              {
+                "title": "Example subtask",
+                "score": 80,
+                "visible": [
+                  {
+                    "input": "",
+                    "output": "1"
+                  }
+                ],
+                "hidden": [
+                  {
+                    "input": "",
+                    "output": "1"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "s2",
+        "title": "Second section",
+        "maxScore": 70,
+        "puzzles": [
+          {
+            "id": "Q1",
+            "title": "Example question",
+            "score": 80,
+            "multiplier": 0.5,
+            "language": "Python",
+            "subtasks": [
+              {
+                "title": "Example subtask",
+                "score": 80,
+                "visible": [
+                  {
+                    "input": "",
+                    "output": "1"
+                  }
+                ],
+                "hidden": [
+                  {
+                    "input": "",
+                    "output": "1"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "submission": {
+    "score": 40,
+    "puzzleResults": {
+      "Q2": {
+        "subtasks": [
+          {
+            "visible": [
+              {
+                "status": "AC",
+                "userOutput": "1",
+                "expectedOutput": "1",
+                "time": "1"
+              }
+            ],
+            "hidden": [
+              {
+                "status": "AC",
+                "userOutput": "1",
+                "expectedOutput": "1",
+                "time": "1"
+              }
+            ]
+          }
+        ],
+        "specialRuleResults": [
+          {
+            "ruleId": "example-rule",
+            "passed": false
+          }
+        ]
+      },
+      "Q1": {
+        "subtasks": [
+          {
+            "visible": [
+              {
+                "status": "WA",
+                "userOutput": "0",
+                "expectedOutput": "1",
+                "time": "1"
+              }
+            ],
+            "hidden": [
+              {
+                "status": "WA",
+                "userOutput": "0",
+                "expectedOutput": "1",
+                "time": "1"
+              }
+            ]
+          }
+        ],
+        "specialRuleResults": []
+      }
+    },
+    "subtaskAmount": 2,
+    "passedSubtaskAmount": 1,
+    "puzzleAmount": 2,
+    "passedPuzzleAmount": 1
+  },
+  "sheetValues": [
+    1,
+    "",
+    "",
+    1
+  ]
+}
