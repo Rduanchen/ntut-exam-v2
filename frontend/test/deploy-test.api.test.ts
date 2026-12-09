@@ -4,6 +4,7 @@ import { fetchDeployTestProfile, fetchDeployTestStatus, fetchLatestDeployTest, s
 import { descriptor } from './fixtures/deploy-test.fixture';
 
 vi.mock('axios');
+vi.mock('../src/api/backend-url', () => ({ BACKEND_URL: 'http://localhost:3000' }));
 const mocked = vi.mocked(axios, true);
 beforeEach(() => { vi.clearAllMocks(); mocked.get.mockResolvedValue({ data: {} } as never); mocked.post.mockResolvedValue({ data: {} } as never); });
 describe('deploy-test HTTP boundary', () => {
