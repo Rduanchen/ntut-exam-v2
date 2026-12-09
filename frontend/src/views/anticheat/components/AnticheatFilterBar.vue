@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue';
+import { warningTypes } from '../warning-types';
 
 const props = defineProps<{
   studentId: string;
@@ -31,11 +32,9 @@ watch(localIp, (newVal) => { emit('update:ip', newVal || ''); });
 watch(localType, (newVal) => { emit('update:type', newVal || ''); });
 watch(localStatus, (newVal) => { emit('update:status', newVal || ''); });
 
-const warningTypes = [
+const warningTypeOptions = [
   { title: '全部警告類型', value: 'ALL' },
-  { title: '應用程式退出', value: 'APP_ON_QUIT' },
-  { title: '單人多重 IP', value: 'MULTIPLE_IPS' },
-  { title: '單 IP 多人登入', value: 'MULTIPLE_USERS_ON_IP' }
+  ...warningTypes
 ];
 
 const statusOptions = [
@@ -90,7 +89,7 @@ const handleReset = () => {
           <v-select
             v-model="localType"
             label="警告類型"
-            :items="warningTypes"
+            :items="warningTypeOptions"
             item-title="title"
             item-value="value"
             prepend-inner-icon="mdi-shield-alert"

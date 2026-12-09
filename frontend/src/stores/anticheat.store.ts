@@ -17,6 +17,10 @@ export const useAnticheatStore = defineStore('anticheat', () => {
     }
   });
 
+  socket.on('data-update', (payload: { type?: string } | undefined) => {
+    if (payload?.type === 'anticheat') void fetchAlerts();
+  });
+
   async function fetchAlerts() {
     loading.value = true;
     error.value = null;

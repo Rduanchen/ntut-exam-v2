@@ -110,6 +110,45 @@ describe('AntiCheatService', () => {
     expect(triggerSpy).toHaveBeenCalledTimes(2);
   });
 
+  it.each(['USB_STORAGE_INSERTED', 'PUBLIC_INTERNET_REACHABLE'])(
+    'keeps one unresolved %s per student when reports with different event metadata arrive concurrently',
+    async (type) => {
+      const triggerSpy = vi.spyOn(SocketService, 'triggerAlertEvent').mockImplementation(() => {});
+      const refreshSpy = vi.spyOn(SocketService, 'triggerDataUpdateEvent').mockImplementation(() => {});
+      const report = (testId: string, ip: string, observation: string) => {
+        const message = type === 'USB_STORAGE_INSERTED' ? `偵測到新增 USB 儲存裝置（${observation}）` : type;
+        return AntiCheatService.checkUserAction(testId, ip, 'alert', { type, message, observation });
+      };
+
+      await Promise.all([
+        report('student-a', '1.1.1.1', 'first observation'),
+        report('student-a', '1.1.1.1', 'second observation'),
+        report('student-a', '1.1.1.1', 'third observation'),
+        report('student-b', '2.2.2.2', 'separate student')
+      ]);
+
+      const matches = await AntiCheatService.getViolationLogs({ type, isOk: false });
+      expect(matches.map((alert) => alert.testId).sort()).toEqual(['student-a', 'student-b']);
+      expect(triggerSpy).toHaveBeenCalledTimes(2);
+
+      const first = matches.find((alert) => alert.testId === 'student-a')!;
+      if (type === 'USB_STORAGE_INSERTED') {
+        await report('student-a', '1.1.1.1', '另一支隨身碟');
+        expect(await ViolationLog.findByPk(first.id)).toMatchObject({
+          message: '偵測到新增 USB 儲存裝置（另一支隨身碟）', isOk: false
+        });
+        expect(refreshSpy).toHaveBeenCalledWith('anticheat');
+        expect(triggerSpy).toHaveBeenCalledTimes(2);
+      }
+      await AntiCheatService.setAlertOkStatus(first.id, true);
+      await report('student-a', '1.1.1.1', 'new occurrence after resolution');
+      const history = await AntiCheatService.getViolationLogs({ type, testId: 'student-a' });
+      expect(history).toHaveLength(2);
+      expect(history.filter((alert) => !alert.isOk)).toHaveLength(1);
+      expect(triggerSpy).toHaveBeenCalledTimes(3);
+    }
+  );
+
   it('returns false when marking a violation that does not exist', async () => {
     expect(await AntiCheatService.setAlertOkStatus(99999, true)).toBe(false);
   });

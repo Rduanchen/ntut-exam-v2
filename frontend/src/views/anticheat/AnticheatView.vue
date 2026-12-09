@@ -4,6 +4,7 @@ import { useAnticheatStore } from '../../stores/anticheat.store';
 import CheatSummaryStats from './components/CheatSummaryStats.vue';
 import AnticheatFilterBar from './components/AnticheatFilterBar.vue';
 import AnticheatTable from './components/AnticheatTable.vue';
+import { normalizeWarningType } from './warning-types';
 
 const anticheatStore = useAnticheatStore();
 
@@ -29,7 +30,7 @@ const filteredAlerts = computed(() => {
       return false;
     }
     // Filter by warning type
-    if (type.value && type.value !== 'ALL' && alert.type !== type.value) {
+    if (type.value && type.value !== 'ALL' && normalizeWarningType(alert.type) !== type.value) {
       return false;
     }
     // Filter by resolution status (isOk)

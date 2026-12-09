@@ -89,6 +89,26 @@ describe('UserLogController (integration)', () => {
       expect(res.body.error).toContain('Missing actionType');
     });
 
+    it('records USB file verification metadata and creates an alert for the authenticated student', async () => {
+      const details = {
+        type: 'USB_STORAGE_INSERTED',
+        displayName: '教室隨身碟',
+        message: '偵測到新增 USB 儲存裝置（教室隨身碟）',
+        evidenceId: 'ae6fc34e-7ee3-4201-9c69-8f4ae7b30a55',
+        observedAt: '2026-12-09T10:00:00.000Z',
+        evidenceSha256: 'a'.repeat(64)
+      };
+      const response = await client.post('/user/log', { actionType: 'alert', details });
+      expect(response.status).toBe(200);
+      await waitFor(async () => (await ViolationLog.count({ where: { testId: studentId, type: details.type } })) === 1);
+      const [alert] = await ViolationLog.findAll({ where: { testId: studentId, type: details.type } });
+      expect(alert.isOk).toBe(false);
+      expect(alert.message).toBe(details.message);
+      const entry = await UserActionLog.findOne({ where: { testId: studentId, actionType: 'alert' } });
+      expect(JSON.parse(entry!.details!)).toEqual(details);
+      expect(SocketService.triggerAlertEvent).toHaveBeenCalledOnce();
+    });
+
     it('returns 400 when the request is not encrypted', async () => {
       const res = await request(app).post('/user/log').send({ actionType: 'PAGE_VIEW' });
 

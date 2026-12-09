@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref, computed, watch } from 'vue';
 import { useAnticheatStore } from '../../../stores/anticheat.store';
+import { getWarningType } from '../warning-types';
 
 const props = defineProps<{
   items: any[];
@@ -59,22 +60,6 @@ const formatTime = (dateStr: string) => {
   });
 };
 
-// Get warning type chip attributes
-const getWarningColor = (type: string) => {
-  const t = type.toUpperCase();
-  if (t === 'APP_ON_QUIT') return 'error';
-  if (t === 'MULTIPLE_IPS') return 'warning';
-  if (t === 'MULTIPLE_USERS_ON_IP') return 'deep-orange';
-  return 'primary';
-};
-
-const getWarningText = (type: string) => {
-  const t = type.toUpperCase();
-  if (t === 'APP_ON_QUIT') return '應用程式異常退出';
-  if (t === 'MULTIPLE_IPS') return '單人多重 IP';
-  if (t === 'MULTIPLE_USERS_ON_IP') return '單 IP 多人登入';
-  return `未識別警告（${type}）`;
-};
 </script>
 
 <template>
@@ -118,12 +103,12 @@ const getWarningText = (type: string) => {
             </td>
             <td>
               <v-chip
-                :color="getWarningColor(alert.type)"
+                :color="getWarningType(alert.type).color"
                 size="small"
                 label
                 class="font-weight-bold text-uppercase"
               >
-                {{ getWarningText(alert.type) }}
+                {{ getWarningType(alert.type).title }}
               </v-chip>
             </td>
             <td>

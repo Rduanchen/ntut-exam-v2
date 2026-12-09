@@ -6,6 +6,8 @@ import { Op } from 'sequelize';
 import logger from '../utils/logger.util';
 
 export class AntiCheatService {
+  private static readonly pendingViolations = new Map<string, Promise<void>>();
+
   /**
    * Evaluates a user action to see if it's a violation.
    * If it is, records a violation and optionally triggers a socket alert.
@@ -70,39 +72,48 @@ export class AntiCheatService {
   }
 
   public static async recordViolation(testId: string, ipAddress: string | null, type: string, message: string): Promise<void> {
+    // A USB label can change between reports belonging to the same unresolved alert.
+    const unresolved = { testId, type, isOk: false };
+    const where = type === 'USB_STORAGE_INSERTED' ? unresolved : { ...unresolved, message };
+    const key = JSON.stringify(where);
+    const previous = this.pendingViolations.get(key) ?? Promise.resolve();
+    const write = previous.then(() => this.saveViolation(where, ipAddress, message));
+    this.pendingViolations.set(key, write);
     try {
-      const existing = await ViolationLog.findOne({
-        where: {
-          testId,
-          type,
-          message,
-          isOk: false,
-        },
-      });
+      await write;
+    } finally {
+      if (this.pendingViolations.get(key) === write) {
+        this.pendingViolations.delete(key);
+      }
+    }
+  }
 
-      let violation: ViolationLog;
+  private static async saveViolation(
+    where: { testId: string; type: string; isOk: boolean; message?: string },
+    ipAddress: string | null,
+    message: string
+  ): Promise<void> {
+    const { testId, type } = where;
+    try {
+      const existing = await ViolationLog.findOne({ where });
       const time = new Date();
-      let shouldAlert = false;
 
       if (existing) {
-        await existing.update({ time, ipAddress });
-        violation = existing;
-        shouldAlert = false;
-      } else {
-        violation = await ViolationLog.create({
-          testId,
-          ipAddress: ipAddress || null,
-          type,
-          message,
-          time,
-          isOk: false
-        });
-        shouldAlert = true;
+        const messageChanged = existing.message !== message;
+        await existing.update({ time, ipAddress, message });
+        if (messageChanged) SocketService.triggerDataUpdateEvent('anticheat');
+        return;
       }
-      
-      if (shouldAlert) {
-        this.triggerAlert(testId, violation);
-      }
+
+      const violation = await ViolationLog.create({
+        testId,
+        ipAddress: ipAddress || null,
+        type,
+        message,
+        time,
+        isOk: false
+      });
+      this.triggerAlert(testId, violation);
     } catch (error: any) {
       logger.error(`Failed to record violation for ${testId}: ${error.message}`);
     }
